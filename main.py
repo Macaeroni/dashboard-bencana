@@ -17,6 +17,8 @@ HALAMAN
                         (lihat halaman_home()).
     Dashboard Utama   : KPI, peta sebaran (hover: bencana, tanggal, kecamatan, meteo),
                         interpretasi, tren, indikator meteorologi, dst.
+    Peta Interaktif   : peta choropleth per kecamatan gaya BNPB (butuh geo/kecamatan_kab_bogor.geojson)
+                        dengan panel jumlah kejadian per jenis, dampak korban, dan kerusakan.
     Peta Analisis 2026: peta hasil analisis multi-bencana per bulan (Januari-Agustus).
 
 FORMAT CSV YANG DIDUKUNG (DATA KEJADIAN BENCANA)
@@ -291,6 +293,28 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.mini-stat-card) {
     word-break: break-word; overflow-wrap: break-word;
 }
 .home-footer { text-align: center; opacity: 0.65; font-size: 0.8rem; padding: 6px 0 2px; }
+
+/* Tab Peta Interaktif (gaya panel peta BNPB) */
+.bn-card {
+    border: 2px solid #2f5d9e; border-radius: 12px; padding: 12px 16px;
+    background: rgba(127,127,127,0.07); margin-bottom: 12px;
+}
+.bn-title { text-align: center; font-weight: 600; font-size: 0.95rem; line-height: 1.3; margin-bottom: 6px; }
+.bn-sub { text-align: center; font-size: 0.85rem; opacity: 0.8; margin-bottom: 8px; }
+.bn-big { text-align: center; font-size: 2.1rem; font-weight: 500; line-height: 1.2; }
+.bn-row { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 0.92rem; }
+.bn-row .ik { width: 26px; text-align: center; font-size: 1.1rem; }
+.bn-row .no { min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.bn-row .nm { flex: 1; opacity: 0.9; }
+.bn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
+.bn-sec { border: 1.5px solid #2f5d9e; border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+.bn-sec-h { font-size: 0.78rem; font-weight: 600; opacity: 0.8; margin-bottom: 2px; }
+.bn-tot { display: flex; justify-content: space-between; border-top: 1px solid rgba(127,127,127,0.3);
+    margin-top: 6px; padding-top: 5px; font-size: 0.9rem; }
+.bn-tot b { font-size: 1.1rem; }
+.bn-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; margin-top: 2px; }
+.bn-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 5px;
+    vertical-align: -2px; border: 1px solid rgba(127,127,127,0.4); }
 
 /* Layar kecil (HP): logo tetap di kiri header (lebih kecil), sedangkan tab
    pindah jadi bar kedua tepat di bawah header (lebar penuh, bisa digeser
@@ -1255,6 +1279,20 @@ def _parse_format_bpbd(uploaded_file):
             "meninggal": meninggal.astype(int),
             "mengungsi": mengungsi_jiwa.astype(int),
             "rumah_terdampak": rumah_terdampak.astype(int),
+            # --- kolom dampak rinci, dipakai tab "Peta Interaktif" ---
+            "luka": (luka_berat + luka_sedang + luka_ringan).astype(int),
+            "penyintas": col_num("PENYINTAS (JIWA)").astype(int),
+            "rumah_rr": rumah_ringan.astype(int),
+            "rumah_rs": rumah_sedang.astype(int),
+            "rumah_rb": rumah_berat.astype(int),
+            "rumah_terendam": rumah_terendam.astype(int),
+            "rumah_terancam": rumah_terancam.astype(int),
+            "fas_pendidikan": (col_num("SARANA PENDIDIKAN") + col_num("PONPES/MT/MD")).astype(int),
+            "fas_ibadah": col_num("SARANA IBADAH").astype(int),
+            "fas_lain": (col_num("SARANA PEMERINTAH") + col_num("SARANA EKONOMI") + col_num("FASUM/FASOS")).astype(int),
+            "infra_jalan": col_num("JALAN").astype(int),
+            "infra_jembatan": col_num("JEMBATAN").astype(int),
+            "infra_lain": (col_num("TURAP/TPT") + col_num("PENGAIRAN")).astype(int),
             "keparahan": keparahan.round(1),
             "status": status,
             "_dampak_score": dampak_score,
@@ -1625,7 +1663,7 @@ def halaman_home(df_data, kecamatan_aktif, ada_data_bencana, ada_data_meteo):
 """,
         unsafe_allow_html=True,
     )
-    st.caption("Gunakan menu di sidebar untuk mengunggah data dan mengatur filter, lalu buka tab **Dashboard Utama** atau **Peta Analisis 2026**.")
+    st.caption("Gunakan menu di sidebar untuk mengunggah data dan mengatur filter, lalu buka tab **Dashboard Utama**, **Peta Interaktif**, atau **Peta Analisis 2026**.")
 
     # --- Latar belakang ---
     st.markdown("### Latar belakang")
@@ -1683,7 +1721,7 @@ kejadian bencana di Kabupaten Bogor secara lebih mudah dan berbasis data.
    menampilkan data simulasi sebagai contoh.
 2. **Atur filter.** Pilih tahun, bulan, jenis bencana, dan kecamatan di sidebar.
 3. **Baca hasilnya.** Buka tab **Dashboard Utama**: arahkan kursor ke titik di peta untuk melihat info kejadian dan meteorologi kecamatan, lalu baca interpretasi di bawah peta, tren, dan indikator meteorologi.
-4. **Lihat peta analisis.** Buka tab **Peta Analisis 2026** dan pilih bulannya (Januari–Agustus).
+4. **Lihat peta interaktif dan peta analisis.** Tab **Peta Interaktif** menampilkan peta kejadian per kecamatan (klik kecamatan untuk fokus); tab **Peta Analisis 2026** dan pilih bulannya (Januari–Agustus).
 """
     )
 
@@ -1800,6 +1838,259 @@ kejadian bencana di Kabupaten Bogor secara lebih mudah dan berbasis data.
     )
 
 
+# ---------------------------------------------------------------------------
+# TAB PETA INTERAKTIF (gaya peta BNPB, khusus Kabupaten Bogor)
+# ---------------------------------------------------------------------------
+# Peta choropleth per kecamatan + panel angka (jumlah kejadian per jenis,
+# dampak korban, kerusakan rumah & fasilitas). Batas kecamatan dibaca dari
+# GEO_KECAMATAN_PATH (GeoJSON, sumber GADM v4; nama fitur: "kecamatan").
+# Kalau berkas itu tidak ada, peta diganti gelembung di titik tengah kecamatan.
+
+GEO_KECAMATAN_PATH = os.path.join("geo", "kecamatan_kab_bogor.geojson")
+PETA_BASEMAP = os.environ.get("PETA_BASEMAP", "carto-positron")  # "open-street-map" juga bisa; "white-bg" = tanpa basemap
+_GEO_ALIAS = {"kelapanunggal": "Klapanunggal", "bojonggede": "Bojonggede",
+              "rancabungur": "Rancabungur", "tajurhalang": "Tajurhalang"}
+JENIS_IKON = {
+    "Banjir": "🌊", "Tanah Longsor": "⛰️", "Karhutla": "🔥", "Angin Kencang": "🌪️",
+    "Kekeringan": "🏜️", "Gerakan Tanah": "🪨", "Gempa Bumi": "📳", "Non Alam": "🦠",
+}
+# kelas jumlah kejadian per kecamatan: (batas bawah, batas atas, warna, label)
+KELAS_PETA = [
+    (0, 0, "#dfe3e3", "0"),
+    (1, 25, "#43b02a", "1 – 25"),
+    (26, 75, "#f0963e", "26 – 75"),
+    (76, 10**9, "#d9261c", "> 75"),
+]
+
+
+def _angka_id(n) -> str:
+    return f"{int(round(float(n))):,}".replace(",", ".")
+
+
+def _jumlah_kolom(sub: pd.DataFrame, kolom: str) -> int:
+    return int(pd.to_numeric(sub[kolom], errors="coerce").fillna(0).sum()) if kolom in sub.columns else 0
+
+
+@st.cache_data(show_spinner=False)
+def muat_geojson_kecamatan():
+    """Membaca GeoJSON batas kecamatan; nama disamakan dengan KECAMATAN_BOGOR.
+    Mengembalikan None kalau berkas tidak ditemukan/rusak."""
+    import json
+    kandidat = [GEO_KECAMATAN_PATH]
+    try:
+        kandidat.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), GEO_KECAMATAN_PATH))
+    except NameError:
+        pass
+    for path in kandidat:
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as fh:
+                gj = json.load(fh)
+        except Exception:
+            continue
+        for ft in gj.get("features", []):
+            mentah = str(ft.get("properties", {}).get("kecamatan", ""))
+            kunci = re.sub(r"[^a-z]", "", mentah.lower())
+            nama = _GEO_ALIAS.get(kunci) or _KECAMATAN_NORM_LOOKUP.get(_normalisasi_nama_kecamatan(mentah)) or mentah
+            ft["properties"]["kecamatan"] = nama
+            ft["id"] = nama
+        return gj
+    return None
+
+
+def _kelas_peta(n: int) -> int:
+    for i, (lo, hi, _, _) in enumerate(KELAS_PETA):
+        if lo <= n <= hi:
+            return i
+    return len(KELAS_PETA) - 1
+
+
+def _html_panel_jenis(sub: pd.DataFrame) -> str:
+    baris = ""
+    for jenis in TYPE_COLUMN_MAP.values():
+        n = int((sub["jenis_bencana"] == jenis).sum())
+        baris += (f'<div class="bn-row"><span class="ik">{JENIS_IKON.get(jenis, "•")}</span>'
+                  f'<span class="no">{_angka_id(n)}</span><span class="nm">{escape(jenis)}</span></div>')
+    return f'<div class="bn-card"><div class="bn-title">Jumlah Kejadian<br>per Jenis Bencana</div>{baris}</div>'
+
+
+def _html_dampak_korban(sub: pd.DataFrame, periode: str) -> str:
+    def row(ik, n, label):
+        return (f'<div class="bn-row"><span class="ik">{ik}</span><span class="no">{_angka_id(n)}</span>'
+                f'<span class="nm">{label}</span></div>')
+    isi = (row("⚰️", _jumlah_kolom(sub, "meninggal"), "Meninggal")
+           + row("🩹", _jumlah_kolom(sub, "luka"), "Luka-luka")
+           + row("🏕️", _jumlah_kolom(sub, "mengungsi"), "Mengungsi (jiwa)")
+           + row("👥", _jumlah_kolom(sub, "penyintas"), "Penyintas / terdampak (jiwa)"))
+    return (f'<div class="bn-card"><div class="bn-title">Dampak Bencana Alam</div>'
+            f'<div class="bn-sub">{escape(periode)}</div>{isi}</div>')
+
+
+def _html_dampak_kerusakan(sub: pd.DataFrame) -> str:
+    def item(label, n):
+        return f'<div class="bn-row"><span class="no">{_angka_id(n)}</span><span class="nm">{label}</span></div>'
+
+    def blok(judul, items, total):
+        isi = "".join(item(l, n) for l, n in items)
+        return (f'<div class="bn-sec"><div class="bn-sec-h">{judul}</div><div class="bn-grid">{isi}</div>'
+                f'<div class="bn-tot"><span>Total rusak</span><b>{_angka_id(total)}</b></div></div>')
+
+    rr, rs, rb = (_jumlah_kolom(sub, k) for k in ("rumah_rr", "rumah_rs", "rumah_rb"))
+    fp, fi, fl = (_jumlah_kolom(sub, k) for k in ("fas_pendidikan", "fas_ibadah", "fas_lain"))
+    ij, im, il = (_jumlah_kolom(sub, k) for k in ("infra_jalan", "infra_jembatan", "infra_lain"))
+    html = '<div class="bn-card"><div class="bn-title">Dampak Kerusakan Bencana</div>'
+    html += blok("Rumah rusak", [("Rusak ringan", rr), ("Rusak sedang", rs), ("Rusak berat", rb)], rr + rs + rb)
+    html += blok("Fasilitas rusak", [("Sarana pendidikan*", fp), ("Sarana ibadah", fi), ("Fasum/fasos & lainnya**", fl)], fp + fi + fl)
+    html += blok("Infrastruktur rusak", [("Jalan", ij), ("Jembatan", im), ("Turap & pengairan", il)], ij + im + il)
+    html += (f'<div class="bn-sub" style="margin-top:8px;margin-bottom:0">Rumah terendam {_angka_id(_jumlah_kolom(sub, "rumah_terendam"))}'
+             f' · Rumah terancam {_angka_id(_jumlah_kolom(sub, "rumah_terancam"))}</div></div>')
+    return html
+
+
+def halaman_peta_interaktif(df_data: pd.DataFrame, kecamatan_aktif):
+    st.markdown("## Peta Interaktif Kejadian Bencana — Kabupaten Bogor")
+    st.markdown(
+        '<p class="dash-caption">Gaya peta BNPB (gis.bnpb.go.id) untuk wilayah Kabupaten Bogor: '
+        "warna kecamatan menurut jumlah kejadian; panel di kiri dan di bawah peta mengikuti pilihan "
+        "periode, jenis bencana, dan kecamatan.</p>",
+        unsafe_allow_html=True,
+    )
+    if df_data.empty:
+        st.info("Belum ada data kejadian bencana.")
+        return
+
+    tgl_min, tgl_max = df_data["tanggal"].min().date(), df_data["tanggal"].max().date()
+    daftar_kec = sorted(df_data["kecamatan"].unique())
+    if st.session_state.get("peta_fokus") not in (["Semua kecamatan"] + daftar_kec):
+        st.session_state["peta_fokus"] = "Semua kecamatan"
+
+    f1, f2, f3 = st.columns([1.3, 1, 1])
+    rentang = f1.date_input("Periode", value=(tgl_min, tgl_max), min_value=tgl_min, max_value=tgl_max,
+                            key="peta_periode", format="DD/MM/YYYY")
+    jenis_pilih = f2.selectbox("Jenis bencana", ["Semua jenis"] + list(TYPE_COLUMN_MAP.values()), key="peta_jenis")
+    fokus = f3.selectbox("Fokus kecamatan (atau klik pada peta)", ["Semua kecamatan"] + daftar_kec, key="peta_fokus")
+
+    if isinstance(rentang, (list, tuple)) and len(rentang) == 2:
+        tgl_a, tgl_b = rentang
+    elif isinstance(rentang, (list, tuple)) and len(rentang) == 1:
+        tgl_a = tgl_b = rentang[0]
+    else:
+        tgl_a, tgl_b = tgl_min, tgl_max
+    d = df_data[(df_data["tanggal"].dt.date >= tgl_a) & (df_data["tanggal"].dt.date <= tgl_b)]
+    if jenis_pilih != "Semua jenis":
+        d = d[d["jenis_bencana"] == jenis_pilih]
+    sub = d if fokus == "Semua kecamatan" else d[d["kecamatan"] == fokus]
+    wilayah = "Kabupaten Bogor" if fokus == "Semua kecamatan" else f"Kecamatan {fokus}"
+    periode = f"Periode {tgl_a.strftime('%d/%m/%Y')} – {tgl_b.strftime('%d/%m/%Y')}"
+
+    if len(kecamatan_aktif) < len(KECAMATAN_BOGOR):
+        st.markdown(
+            f'<div class="proto-note">📌 Data kejadian mencakup <b>{len(kecamatan_aktif)} dari '
+            f"{len(KECAMATAN_BOGOR)} kecamatan</b>; kecamatan lain tampil abu-abu (0).</div>",
+            unsafe_allow_html=True,
+        )
+
+    # --- agregasi per kecamatan ---
+    jumlah = d.groupby("kecamatan").size().to_dict()
+    per_jenis = d.groupby(["kecamatan", "jenis_bencana"]).size().unstack(fill_value=0)
+    meninggal_kec = d.groupby("kecamatan")["meninggal"].sum().to_dict() if "meninggal" in d.columns else {}
+
+    def teks_hover(kec: str) -> str:
+        n = int(jumlah.get(kec, 0))
+        t = f"<b>Kecamatan {escape(kec)}</b><br>Jumlah kejadian: <b>{_angka_id(n)}</b>"
+        if kec in per_jenis.index:
+            for jenis, v in per_jenis.loc[kec].sort_values(ascending=False).items():
+                if v > 0:
+                    t += f"<br>{JENIS_IKON.get(jenis, '•')} {escape(jenis)}: {_angka_id(v)}"
+        if meninggal_kec.get(kec, 0):
+            t += f"<br>⚰️ Meninggal: {_angka_id(meninggal_kec[kec])}"
+        return t
+
+    kol_kiri, kol_peta = st.columns([1, 2.7])
+    with kol_kiri:
+        st.markdown(
+            f'<div class="bn-card"><div class="bn-title">Jumlah Kejadian Bencana<br>{escape(wilayah)}</div>'
+            f'<div class="bn-big">{_angka_id(len(sub))}</div></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(_html_panel_jenis(sub), unsafe_allow_html=True)
+
+    with kol_peta:
+        gj = muat_geojson_kecamatan()
+        fig = go.Figure()
+        if gj is not None:
+            nama_geo = [ft["properties"]["kecamatan"] for ft in gj["features"]]
+            z = [_kelas_peta(int(jumlah.get(k, 0))) for k in nama_geo]
+            skala = []
+            for i, (_, _, warna, _) in enumerate(KELAS_PETA):
+                a, b = i / len(KELAS_PETA), (i + 1) / len(KELAS_PETA)
+                skala += [[a, warna], [b, warna]]
+            fig.add_trace(go.Choroplethmap(
+                geojson=gj, locations=nama_geo, z=z, zmin=0, zmax=len(KELAS_PETA) - 0.0001,
+                colorscale=skala, showscale=False, featureidkey="id",
+                text=[teks_hover(k) for k in nama_geo], hovertemplate="%{text}<extra></extra>",
+                marker=dict(opacity=0.72, line=dict(color="#ffffff", width=1)),
+                selected=dict(marker=dict(opacity=0.72)), unselected=dict(marker=dict(opacity=0.72)),
+                name="Kecamatan",
+            ))
+            if fokus != "Semua kecamatan" and fokus in nama_geo:
+                fig.add_trace(go.Choroplethmap(
+                    geojson=gj, locations=[fokus], z=[0], featureidkey="id",
+                    colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]], showscale=False,
+                    marker=dict(opacity=1, line=dict(color="#263C92", width=3.5)),
+                    hoverinfo="skip", name="Fokus",
+                ))
+        else:
+            st.warning(f"Berkas batas kecamatan `{GEO_KECAMATAN_PATH}` tidak ditemukan; peta ditampilkan sebagai gelembung "
+                       "di titik tengah kecamatan. Letakkan berkas GeoJSON itu di samping main.py untuk peta berwarna.")
+            lokasi = {k["n"]: (k["lat"], k["lon"]) for k in KECAMATAN_BOGOR}
+            ks = [k for k in lokasi]
+            fig.add_trace(go.Scattermap(
+                lat=[lokasi[k][0] for k in ks], lon=[lokasi[k][1] for k in ks], mode="markers",
+                marker=dict(size=[8 + 2.2 * (int(jumlah.get(k, 0)) ** 0.5) for k in ks],
+                            color=[KELAS_PETA[_kelas_peta(int(jumlah.get(k, 0)))][2] for k in ks], opacity=0.85),
+                text=[teks_hover(k) for k in ks], hovertemplate="%{text}<extra></extra>", name="Kecamatan",
+            ))
+        fig.update_layout(
+            map=dict(style=PETA_BASEMAP, center=MAP_CENTER, zoom=9.3),
+            margin=dict(l=0, r=0, t=0, b=0), height=560, showlegend=False,
+            hoverlabel=dict(align="left"),
+        )
+
+        def _klik_peta():
+            hasil = st.session_state.get("peta_bnpb_chart")
+            try:
+                titik = hasil["selection"]["points"]
+            except Exception:
+                return
+            if titik:
+                lokasi_klik = titik[0].get("location")
+                if lokasi_klik in daftar_kec:
+                    st.session_state["peta_fokus"] = lokasi_klik
+
+        try:
+            st.plotly_chart(fig, use_container_width=True, key="peta_bnpb_chart",
+                            on_select=_klik_peta, selection_mode="points")
+        except TypeError:  # Streamlit lama: tanpa fitur klik pada peta
+            st.plotly_chart(fig, use_container_width=True)
+
+        legenda = "".join(f'<span><i style="background:{w}"></i>{l}</span>' for _, _, w, l in KELAS_PETA)
+        st.markdown(f'<div class="bn-legend"><b>Jumlah kejadian per kecamatan:</b> {legenda}</div>', unsafe_allow_html=True)
+
+    st.markdown("---")
+    b1, b2 = st.columns(2)
+    with b1:
+        st.markdown(_html_dampak_korban(sub, periode), unsafe_allow_html=True)
+    with b2:
+        st.markdown(_html_dampak_kerusakan(sub), unsafe_allow_html=True)
+    st.caption(
+        "Sumber: data laporan kejadian BPBD Kabupaten Bogor yang dimuat di dashboard. Batas kecamatan: GADM v4.0 "
+        "(perkiraan, bukan batas resmi). *Termasuk ponpes/MT/MD. **Sarana pemerintah, ekonomi, dan fasum/fasos. "
+        "Kolom korban hilang tidak ada pada data laporan sehingga tidak ditampilkan."
+    )
+
+
 # Peta pada bagian ini BUKAN digambar otomatis dari data kejadian di atas,
 # melainkan hasil analisis yang sudah disiapkan terpisah (mis. dari QGIS/
 # ArcGIS/Kepler.gl) untuk tahun 2026: SATU PETA PER BULAN (Januari-Agustus),
@@ -1832,7 +2123,7 @@ def cari_file_peta(bulan: str):
     return None, None
 
 
-tab_home, tab_utama, tab_peta_2026 = st.tabs(["Home", "Dashboard Utama", "Peta Analisis 2026"])
+tab_home, tab_utama, tab_peta_interaktif, tab_peta_2026 = st.tabs(["Home", "Dashboard Utama", "Peta Interaktif", "Peta Analisis 2026"])
 
 with tab_home:
     halaman_home(df_all, kecamatan_aktif, ada_data_bencana, ada_data_meteo)
@@ -2045,6 +2336,9 @@ with tab_utama:
         "Indeks risiko adalah komposit sederhana untuk keperluan prototipe. Sesuaikan "
         "metodologinya sebelum dipakai untuk analisis atau laporan resmi."
     )
+
+with tab_peta_interaktif:
+    halaman_peta_interaktif(df_all, kecamatan_aktif)
 
 with tab_peta_2026:
     st.markdown("### Peta Hasil Analisis Multi-Bencana 2026")
