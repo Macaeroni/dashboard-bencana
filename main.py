@@ -312,6 +312,17 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.mini-stat-card) {
 .bn-tot { display: flex; justify-content: space-between; border-top: 1px solid rgba(127,127,127,0.3);
     margin-top: 6px; padding-top: 5px; font-size: 0.9rem; }
 .bn-tot b { font-size: 1.1rem; }
+.st-key-bn_map { position: relative; }
+.st-key-bn_map .bn-over { position: absolute; z-index: 30; margin: 0; }
+.st-key-bn_map .bn-over, .st-key-bn_map .bn-over * { color: #1f2933; }
+.st-key-bn_map .bn-over .bn-card { background: rgba(255,255,255,0.94); margin: 0; }
+.bn-over-left { top: 12px; left: 12px; width: 250px; }
+.bn-over-total { top: 56px; right: 12px; width: 215px; }
+.bn-over-legend { bottom: 16px; right: 12px; }
+.bn-over-legend .bn-legend { flex-direction: column; gap: 4px; }
+@media (max-width: 768px) {
+    .st-key-bn_map .bn-over { position: static; width: auto; margin-bottom: 8px; }
+}
 .bn-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; margin-top: 2px; }
 .bn-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 5px;
     vertical-align: -2px; border: 1px solid rgba(127,127,127,0.4); }
@@ -2007,16 +2018,21 @@ def halaman_peta_interaktif(df_data: pd.DataFrame, kecamatan_aktif):
             t += f"<br>⚰️ Meninggal: {_angka_id(meninggal_kec[kec])}"
         return t
 
-    kol_kiri, kol_peta = st.columns([1, 2.7])
-    with kol_kiri:
-        st.markdown(
-            f'<div class="bn-card"><div class="bn-title">Jumlah Kejadian Bencana<br>{escape(wilayah)}</div>'
-            f'<div class="bn-big">{_angka_id(len(sub))}</div></div>',
-            unsafe_allow_html=True,
-        )
-        st.markdown(_html_panel_jenis(sub), unsafe_allow_html=True)
+    # Panel (total, jenis, legenda) melayang di atas peta seperti di BNPB, supaya
+    # peta selebar halaman. Posisi diatur CSS lewat kunci kontainer "bn_map";
+    # di Streamlit lama yang belum mendukung `key`, panel tampil biasa di atas peta.
+    try:
+        kol_peta = st.container(key="bn_map")
+    except TypeError:
+        kol_peta = st.container()
 
     with kol_peta:
+        st.markdown(
+            '<div class="bn-over bn-over-left">' + _html_panel_jenis(sub) + "</div>"
+            f'<div class="bn-over bn-over-total"><div class="bn-card" style="margin:0"><div class="bn-title">'
+            f'Jumlah Kejadian Bencana<br>{escape(wilayah)}</div><div class="bn-big">{_angka_id(len(sub))}</div></div></div>',
+            unsafe_allow_html=True,
+        )
         gj = muat_geojson_kecamatan()
         fig = go.Figure()
         if gj is not None:
@@ -2053,8 +2069,8 @@ def halaman_peta_interaktif(df_data: pd.DataFrame, kecamatan_aktif):
                 text=[teks_hover(k) for k in ks], hovertemplate="%{text}<extra></extra>", name="Kecamatan",
             ))
         fig.update_layout(
-            map=dict(style=PETA_BASEMAP, center=MAP_CENTER, zoom=9.3),
-            margin=dict(l=0, r=0, t=0, b=0), height=560, showlegend=False,
+            map=dict(style=PETA_BASEMAP, center=dict(lat=MAP_CENTER["lat"], lon=MAP_CENTER["lon"] - 0.18), zoom=9.2),
+            margin=dict(l=0, r=0, t=0, b=0), height=640, showlegend=False,
             hoverlabel=dict(align="left"),
         )
 
@@ -2076,7 +2092,11 @@ def halaman_peta_interaktif(df_data: pd.DataFrame, kecamatan_aktif):
             st.plotly_chart(fig, use_container_width=True)
 
         legenda = "".join(f'<span><i style="background:{w}"></i>{l}</span>' for _, _, w, l in KELAS_PETA)
-        st.markdown(f'<div class="bn-legend"><b>Jumlah kejadian per kecamatan:</b> {legenda}</div>', unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="bn-over bn-over-legend"><div class="bn-card" style="margin:0"><div class="bn-legend">'
+            f"<b>Jumlah kejadian per kecamatan</b>{legenda}</div></div></div>",
+            unsafe_allow_html=True,
+        )
 
     st.markdown("---")
     b1, b2 = st.columns(2)
