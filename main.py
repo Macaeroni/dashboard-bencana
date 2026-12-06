@@ -2129,19 +2129,20 @@ def halaman_peta_interaktif(df_data: pd.DataFrame, kecamatan_aktif):
 
 
 PETA_ANALISIS_DIR = "peta_analisis"
-TAHUN_PETA = 2025
-BULAN_PETA = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
+NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
               "September", "Oktober", "November", "Desember"]
+# Periode peta analisis: September 2024 – Desember 2025 (daftar (tahun, bulan) berurutan)
+PERIODE_PETA = [(2024, m) for m in NAMA_BULAN[8:]] + [(2025, m) for m in NAMA_BULAN]
 
 
 def slug_bulan_peta(nama: str) -> str:
     return nama.strip().lower().replace(" ", "_")
 
 
-def cari_file_peta(bulan: str):
+def cari_file_peta(bulan: str, tahun: int):
     slug = slug_bulan_peta(bulan)
     for ext in ["png", "jpg", "jpeg", "html"]:
-        path = os.path.join(PETA_ANALISIS_DIR, f"peta_multi_bencana_{slug}_{TAHUN_PETA}.{ext}")
+        path = os.path.join(PETA_ANALISIS_DIR, f"peta_multi_bencana_{slug}_{tahun}.{ext}")
         if os.path.exists(path):
             return path, ext
     return None, None
@@ -2451,22 +2452,28 @@ with tab_peta_interaktif:
 with tab_peta_analisis:
     st.markdown("### Peta Hasil Analisis Multibencana")
     st.caption(
-        f"Peta hasil analisis kebencanaan Kabupaten Bogor tahun {TAHUN_PETA} yang memuat seluruh "
-        "jenis bencana secara terpadu per bulan."
+        "Peta hasil analisis kebencanaan Kabupaten Bogor yang memuat seluruh jenis bencana "
+        "secara terpadu per bulan (September 2024 – Desember 2025). Pilih tahun dan bulan di bawah ini."
     )
 
-    # Tampilkan hanya bulan yang berkasnya ada di folder peta_analisis/ (jika belum ada satu pun, tampilkan semua bulan)
-    bulan_tersedia = [b for b in BULAN_PETA if cari_file_peta(b)[0] is not None] or BULAN_PETA
-    bulan_peta_pilih = st.radio(
-        "Pilih bulan", bulan_tersedia, horizontal=True, key="peta_analisis_bulan"
-    )
+    # Hanya periode yang berkasnya ada di folder peta_analisis/ yang dapat dipilih
+    # (jika belum ada satu pun berkas, tampilkan seluruh periode agar petunjuk nama file muncul)
+    periode_ada = [(t, b) for (t, b) in PERIODE_PETA if cari_file_peta(b, t)[0] is not None] or PERIODE_PETA
+    tahun_opsi = sorted({t for t, _ in periode_ada})
 
-    path_peta, ext_peta = cari_file_peta(bulan_peta_pilih)
+    kol_t, kol_b, _ = st.columns([1, 1, 2])
+    with kol_t:
+        tahun_peta_pilih = st.selectbox("Tahun", tahun_opsi, index=0, key="peta_analisis_tahun")
+    bulan_opsi = [b for t, b in periode_ada if t == tahun_peta_pilih]
+    with kol_b:
+        bulan_peta_pilih = st.selectbox("Bulan", bulan_opsi, index=0, key=f"peta_analisis_bulan_{tahun_peta_pilih}")
+
+    path_peta, ext_peta = cari_file_peta(bulan_peta_pilih, tahun_peta_pilih)
     if path_peta is None:
         st.warning(
             f"Berkas peta multibencana bulan **{bulan_peta_pilih}** belum ditemukan. Taruh "
             f"file peta di folder `{PETA_ANALISIS_DIR}/` (sejajar dengan main.py) "
-            f"dengan nama `peta_multi_bencana_{slug_bulan_peta(bulan_peta_pilih)}_{TAHUN_PETA}.png` (atau "
+            f"dengan nama `peta_multi_bencana_{slug_bulan_peta(bulan_peta_pilih)}_{tahun_peta_pilih}.png` (atau "
             ".jpg/.jpeg untuk gambar statis, .html untuk peta interaktif hasil ekspor "
             "Folium/Kepler.gl/dst.)."
         )
@@ -2480,6 +2487,6 @@ with tab_peta_analisis:
     else:
         st.image(
             path_peta,
-            caption=f"Peta multibencana {bulan_peta_pilih} {TAHUN_PETA} — Kabupaten Bogor",
+            caption=f"Peta multibencana {bulan_peta_pilih} {tahun_peta_pilih} — Kabupaten Bogor",
             use_container_width=True,
         )
