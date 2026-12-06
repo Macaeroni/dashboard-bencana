@@ -12,11 +12,11 @@ Cara menjalankan:
 
 HALAMAN
 -------
-    Home              : pengantar platform, kapabilitas utama, modul fitur,
+    Beranda           : pengantar platform, kapabilitas utama, modul fitur,
                         alur penggunaan, ringkasan data, sumber & metode, FAQ,
                         catatan metodologi, serta kolaborasi & rujukan data
                         (lihat halaman_home()).
-    Dashboard Utama   : KPI, peta sebaran OpenStreetMap (hover: bencana,
+    Dashboard   : KPI, peta sebaran OpenStreetMap (hover: bencana,
                         tanggal, kecamatan, meteo), interpretasi, tren,
                         indikator meteorologi, dan log kejadian.
     Peta Interaktif   : peta choropleth per kecamatan gaya BNPB (butuh
@@ -88,7 +88,7 @@ Struktur file:
        (multi-file) + pemuatan data meteorologi multi-file
     5. Sidebar: unggah file (bencana & meteorologi: file atau folder),
        override kecamatan manual, irisan kecamatan aktif, filter
-    5.5 Bar logo tunggal IPB (kiri atas, sejajar tab), halaman Home, peta analisis 2026
+    5.5 Bar logo tunggal IPB (kiri atas, sejajar tab), halaman Beranda, peta analisis 2026
     6. Baris KPI ringkasan
     7. Peta sebaran titik kejadian (OpenStreetMap)
     8. Tren bulanan per jenis bencana
@@ -1682,7 +1682,7 @@ def halaman_home(df_data, kecamatan_aktif, ada_data_bencana, ada_data_meteo):
     )
     st.caption(
         "Gunakan panel pengaturan di sidebar untuk mengunggah dataset dan menyesuaikan filter, "
-        "lalu buka tab **Dashboard Utama**, **Peta Interaktif**, atau **Peta Analisis 2026**."
+        "lalu buka tab **Dashboard**, **Peta Interaktif**, atau **Peta Analisis 2026**."
     )
 
     # --- Tentang Platform & Kapabilitas Utama ---
@@ -1744,7 +1744,7 @@ untuk mendukung pemetaan kerawanan dan perencanaan mitigasi berbasis data.
 1. **Siapkan data.** Pada panel sidebar, unggah berkas CSV kejadian bencana (format laporan BPBD Kabupaten Bogor)
    dan berkas meteorologi (CSV/Excel). Mendukung unggahan satu file, banyak file, maupun satu folder, atau gunakan dataset simulasi bawaan.
 2. **Atur filter.** Sesuaikan parameter tahun, bulan, jenis bencana, dan cakupan wilayah kecamatan di sidebar.
-3. **Eksplorasi analisis.** Buka tab **Dashboard Utama** untuk meninjau peta sebaran OpenStreetMap, interpretasi cuaca per kecamatan, tren bulanan, dan indikator meteorologi.
+3. **Eksplorasi analisis.** Buka tab **Dashboard** untuk meninjau peta sebaran OpenStreetMap, interpretasi cuaca per kecamatan, tren bulanan, dan indikator meteorologi.
 4. **Tinjau peta interaktif dan peta 2026.** Tab **Peta Interaktif** menampilkan jumlah kejadian per kecamatan (klik kecamatan untuk fokus, panel dampak mengikuti pilihan). Lalu buka tab **Peta Analisis 2026** dan pilih periode bulan (Januari–Agustus) untuk evaluasi spasial multibencana.
 """
     )
@@ -1831,9 +1831,9 @@ untuk mendukung pemetaan kerawanan dan perencanaan mitigasi berbasis data.
             "(kolom tanggal, jenis_bencana, kecamatan). Data meteorologi mendukung format CSV maupun Excel (.xlsx), "
             "baik struktur harian per parameter (ERA5/CHIRPS) maupun rekap per kecamatan."
         )
-    with st.expander("Apa perbedaan tab Dashboard Utama dan Peta Analisis 2026?"):
+    with st.expander("Apa perbedaan tab Dashboard dan Peta Analisis 2026?"):
         st.write(
-            "Dashboard Utama menyajikan visualisasi dinamis yang diolah langsung dari data unggahan dan merespons "
+            "Dashboard menyajikan visualisasi dinamis yang diolah langsung dari data unggahan dan merespons "
             "filter pengguna. Peta Analisis 2026 menampilkan peta hasil analisis spasial multibencana terkurasi "
             "untuk masing-masing bulan (Januari–Agustus)."
         )
@@ -2145,7 +2145,7 @@ def cari_file_peta(bulan: str):
     return None, None
 
 
-tab_home, tab_utama, tab_peta_interaktif, tab_peta_2026 = st.tabs(["Home", "Dashboard Utama", "Peta Interaktif", "Peta Analisis 2026"])
+tab_home, tab_utama, tab_peta_interaktif, tab_peta_2026 = st.tabs(["Beranda", "Dashboard", "Peta Interaktif", "Peta Analisis 2026"])
 
 with tab_home:
     halaman_home(df_all, kecamatan_aktif, ada_data_bencana, ada_data_meteo)
