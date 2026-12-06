@@ -22,7 +22,7 @@ HALAMAN
     Peta Interaktif   : peta choropleth per kecamatan gaya BNPB (butuh
                         geo/kecamatan_kab_bogor.geojson) dengan panel jumlah
                         kejadian per jenis, dampak korban, dan kerusakan.
-    Peta Analisis 2026: peta hasil analisis multibencana per bulan (Januari-Agustus).
+    Peta Analisis: peta hasil analisis multibencana per bulan.
 
 FORMAT CSV YANG DIDUKUNG (DATA KEJADIAN BENCANA)
 --------------------------------------------------
@@ -88,7 +88,7 @@ Struktur file:
        (multi-file) + pemuatan data meteorologi multi-file
     5. Sidebar: unggah file (bencana & meteorologi: file atau folder),
        override kecamatan manual, irisan kecamatan aktif, filter
-    5.5 Bar logo tunggal IPB (kiri atas, sejajar tab), halaman Beranda, peta analisis 2026
+    5.5 Bar logo tunggal IPB (kiri atas, sejajar tab), halaman Beranda, peta analisis
     6. Baris KPI ringkasan
     7. Peta sebaran titik kejadian (OpenStreetMap)
     8. Tren bulanan per jenis bencana
@@ -1609,7 +1609,7 @@ df_risk = compute_risk_index(df, df_meteo, kecamatan_aktif)
 
 
 # ---------------------------------------------------------------------------
-# 5.5 BAR LOGO TUNGGAL IPB (kiri atas, sejajar tab), HALAMAN HOME & PETA ANALISIS 2026
+# 5.5 BAR LOGO TUNGGAL IPB (kiri atas, sejajar tab), HALAMAN HOME & PETA ANALISIS
 # ---------------------------------------------------------------------------
 
 
@@ -1674,7 +1674,7 @@ def halaman_home(df_data, kecamatan_aktif, ada_data_bencana, ada_data_meteo):
   <div class="hero-chips">
     <span>{len(KECAMATAN_BOGOR)} Kecamatan</span>
     <span>{len(TYPE_COLUMN_MAP)} Jenis Bencana</span>
-    <span>Peta Analisis 2026</span>
+    <span>Peta Analisis</span>
   </div>
 </div>
 """,
@@ -1682,7 +1682,7 @@ def halaman_home(df_data, kecamatan_aktif, ada_data_bencana, ada_data_meteo):
     )
     st.caption(
         "Gunakan panel pengaturan di sidebar untuk mengunggah dataset dan menyesuaikan filter, "
-        "lalu buka tab **Dashboard**, **Peta Interaktif**, atau **Peta Analisis 2026**."
+        "lalu buka tab **Dashboard**, **Peta Interaktif**, atau **Peta Analisis**."
     )
 
     # --- Tentang Platform & Kapabilitas Utama ---
@@ -1708,7 +1708,7 @@ untuk mendukung pemetaan kerawanan dan perencanaan mitigasi berbasis data.
                 "- **Pemetaan Spasial & Temporal:** Visualisasi sebaran kejadian berdasarkan jenis bencana, rentang waktu, dan tingkat keparahan dampak.\n"
                 "- **Analisis Keterkaitan Cuaca:** Evaluasi kondisi curah hujan, suhu, kelembapan, dan angin terhadap kejadian hidrometeorologi per kecamatan.\n"
                 "- **Indeks Risiko Komposit:** Pemeringkatan tingkat kerawanan antar-kecamatan untuk menentukan prioritas pemantauan.\n"
-                "- **Peta Analisis Multibencana 2026:** Penyajian peta tematik terpadu untuk evaluasi bulanan (Januari–Agustus)."
+                "- **Peta Analisis Multibencana:** Penyajian peta tematik terpadu untuk evaluasi bulanan."
             )
 
     # --- Modul & Fitur Utama ---
@@ -1727,8 +1727,8 @@ untuk mendukung pemetaan kerawanan dan perencanaan mitigasi berbasis data.
             "Sorot titik pada peta untuk meninjau jenis bencana, tanggal kejadian, kecamatan, dan profil parameter meteorologinya.",
         ),
         (
-            "Peta Analisis 2026",
-            "Peta analisis spasial multibencana terpadu yang dikurasi secara bulanan untuk periode Januari hingga Agustus.",
+            "Peta Analisis",
+            "Peta analisis spasial multibencana terpadu yang dikurasi secara bulanan.",
         ),
     ]
     for kolom, (judul, isi) in zip(st.columns(len(fitur)), fitur):
@@ -1745,7 +1745,7 @@ untuk mendukung pemetaan kerawanan dan perencanaan mitigasi berbasis data.
    dan berkas meteorologi (CSV/Excel). Mendukung unggahan satu file, banyak file, maupun satu folder, atau gunakan dataset simulasi bawaan.
 2. **Atur filter.** Sesuaikan parameter tahun, bulan, jenis bencana, dan cakupan wilayah kecamatan di sidebar.
 3. **Eksplorasi analisis.** Buka tab **Dashboard** untuk meninjau peta sebaran OpenStreetMap, interpretasi cuaca per kecamatan, tren bulanan, dan indikator meteorologi.
-4. **Tinjau peta interaktif dan peta 2026.** Tab **Peta Interaktif** menampilkan jumlah kejadian per kecamatan (klik kecamatan untuk fokus, panel dampak mengikuti pilihan). Lalu buka tab **Peta Analisis 2026** dan pilih periode bulan (Januari–Agustus) untuk evaluasi spasial multibencana.
+4. **Tinjau peta interaktif dan peta analisis.** Tab **Peta Interaktif** menampilkan jumlah kejadian per kecamatan (klik kecamatan untuk fokus, panel dampak mengikuti pilihan). Lalu buka tab **Peta Analisis** dan pilih periode bulan untuk evaluasi spasial multibencana.
 """
     )
 
@@ -1791,7 +1791,7 @@ untuk mendukung pemetaan kerawanan dan perencanaan mitigasi berbasis data.
                 "- **Kejadian bencana:** catatan laporan kejadian bencana BPBD Kabupaten Bogor "
                 "(jenis, waktu, koordinat lokasi, korban jiwa, dan rumah terdampak).\n"
                 "- **Meteorologi:** parameter curah hujan, suhu udara, kelembapan relatif, dan kecepatan angin per kecamatan.\n"
-                "- **Peta analisis 2026:** hasil pemodelan dan analisis spasial multibencana per bulan."
+                "- **Peta analisis:** hasil pemodelan dan analisis spasial multibencana per bulan."
             )
     with m2:
         with st.container(border=True):
@@ -1831,11 +1831,11 @@ untuk mendukung pemetaan kerawanan dan perencanaan mitigasi berbasis data.
             "(kolom tanggal, jenis_bencana, kecamatan). Data meteorologi mendukung format CSV maupun Excel (.xlsx), "
             "baik struktur harian per parameter (ERA5/CHIRPS) maupun rekap per kecamatan."
         )
-    with st.expander("Apa perbedaan tab Dashboard dan Peta Analisis 2026?"):
+    with st.expander("Apa perbedaan tab Dashboard dan Peta Analisis?"):
         st.write(
             "Dashboard menyajikan visualisasi dinamis yang diolah langsung dari data unggahan dan merespons "
-            "filter pengguna. Peta Analisis 2026 menampilkan peta hasil analisis spasial multibencana terkurasi "
-            "untuk masing-masing bulan (Januari–Agustus)."
+            "filter pengguna. Peta Analisis menampilkan peta hasil analisis spasial multibencana terkurasi "
+            "untuk masing-masing bulan."
         )
 
     # --- Catatan Metodologi & Cakupan Data ---
@@ -2129,7 +2129,9 @@ def halaman_peta_interaktif(df_data: pd.DataFrame, kecamatan_aktif):
 
 
 PETA_ANALISIS_DIR = "peta_analisis"
-BULAN_PETA_2026 = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus"]
+TAHUN_PETA = 2025
+BULAN_PETA = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
+              "September", "Oktober", "November", "Desember"]
 
 
 def slug_bulan_peta(nama: str) -> str:
@@ -2139,13 +2141,13 @@ def slug_bulan_peta(nama: str) -> str:
 def cari_file_peta(bulan: str):
     slug = slug_bulan_peta(bulan)
     for ext in ["png", "jpg", "jpeg", "html"]:
-        path = os.path.join(PETA_ANALISIS_DIR, f"peta_multi_bencana_{slug}_2026.{ext}")
+        path = os.path.join(PETA_ANALISIS_DIR, f"peta_multi_bencana_{slug}_{TAHUN_PETA}.{ext}")
         if os.path.exists(path):
             return path, ext
     return None, None
 
 
-tab_home, tab_utama, tab_peta_interaktif, tab_peta_2026 = st.tabs(["Beranda", "Dashboard", "Peta Interaktif", "Peta Analisis 2026"])
+tab_home, tab_utama, tab_peta_interaktif, tab_peta_analisis = st.tabs(["Beranda", "Dashboard", "Peta Interaktif", "Peta Analisis"])
 
 with tab_home:
     halaman_home(df_all, kecamatan_aktif, ada_data_bencana, ada_data_meteo)
@@ -2446,15 +2448,17 @@ with tab_utama:
 with tab_peta_interaktif:
     halaman_peta_interaktif(df_all, kecamatan_aktif)
 
-with tab_peta_2026:
-    st.markdown("### Peta Hasil Analisis Multibencana 2026")
+with tab_peta_analisis:
+    st.markdown("### Peta Hasil Analisis Multibencana")
     st.caption(
-        "Peta hasil analisis kebencanaan Kabupaten Bogor tahun 2026 yang memuat seluruh "
-        "jenis bencana secara terpadu per bulan (Januari–Agustus)."
+        f"Peta hasil analisis kebencanaan Kabupaten Bogor tahun {TAHUN_PETA} yang memuat seluruh "
+        "jenis bencana secara terpadu per bulan."
     )
 
+    # Tampilkan hanya bulan yang berkasnya ada di folder peta_analisis/ (jika belum ada satu pun, tampilkan semua bulan)
+    bulan_tersedia = [b for b in BULAN_PETA if cari_file_peta(b)[0] is not None] or BULAN_PETA
     bulan_peta_pilih = st.radio(
-        "Pilih bulan", BULAN_PETA_2026, horizontal=True, key="peta2026_bulan"
+        "Pilih bulan", bulan_tersedia, horizontal=True, key="peta_analisis_bulan"
     )
 
     path_peta, ext_peta = cari_file_peta(bulan_peta_pilih)
@@ -2462,7 +2466,7 @@ with tab_peta_2026:
         st.warning(
             f"Berkas peta multibencana bulan **{bulan_peta_pilih}** belum ditemukan. Taruh "
             f"file peta di folder `{PETA_ANALISIS_DIR}/` (sejajar dengan main.py) "
-            f"dengan nama `peta_multi_bencana_{slug_bulan_peta(bulan_peta_pilih)}_2026.png` (atau "
+            f"dengan nama `peta_multi_bencana_{slug_bulan_peta(bulan_peta_pilih)}_{TAHUN_PETA}.png` (atau "
             ".jpg/.jpeg untuk gambar statis, .html untuk peta interaktif hasil ekspor "
             "Folium/Kepler.gl/dst.)."
         )
@@ -2476,6 +2480,6 @@ with tab_peta_2026:
     else:
         st.image(
             path_peta,
-            caption=f"Peta multibencana {bulan_peta_pilih} 2026 — Kabupaten Bogor",
+            caption=f"Peta multibencana {bulan_peta_pilih} {TAHUN_PETA} — Kabupaten Bogor",
             use_container_width=True,
         )
