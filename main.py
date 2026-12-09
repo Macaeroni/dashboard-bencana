@@ -2231,7 +2231,7 @@ untuk mendukung pemetaan kerawanan dan perencanaan mitigasi berbasis data.
         (
             "Peta Analisis",
             "🗂️",
-            "Peta analisis spasial multibencana terpadu yang dikurasi secara bulanan (Sep 2024 – Des 2025).",
+            "Peta analisis spasial multibencana terpadu yang dikurasi secara bulanan (Jan 2024 – Des 2025).",
             f"{jml_peta_ada} peta tematik tersedia di direktori",
         ),
     ]
@@ -2747,7 +2747,7 @@ def halaman_peta_interaktif(df_data: pd.DataFrame, kecamatan_aktif):
 PETA_ANALISIS_DIR = "peta_analisis"
 NAMA_BULAN_LIST = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
                    "September", "Oktober", "November", "Desember"]
-PERIODE_PETA = [(2024, m) for m in NAMA_BULAN_LIST[8:]] + [(2025, m) for m in NAMA_BULAN_LIST]
+PERIODE_PETA = [(2024, m) for m in NAMA_BULAN_LIST] + [(2025, m) for m in NAMA_BULAN_LIST]
 
 
 def slug_bulan_peta(nama: str) -> str:
@@ -4004,7 +4004,7 @@ with tab_peta_analisis:
     st.markdown("### Peta Hasil Analisis Multibencana")
     st.caption(
         "Peta hasil analisis kebencanaan Kabupaten Bogor yang memuat seluruh jenis bencana "
-        "secara terpadu per bulan (September 2024 – Desember 2025). Pilih tahun dan bulan di bawah ini."
+        "secara terpadu per bulan (Januari 2024 – Desember 2025). Pilih tahun dan bulan di bawah ini."
     )
 
     periode_ada = [(t, b) for (t, b) in PERIODE_PETA if cari_file_peta(b, t)[0] is not None] or PERIODE_PETA
